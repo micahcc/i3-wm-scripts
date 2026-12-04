@@ -1,33 +1,31 @@
-use std::process::Command;
-use std::process::Stdio;
-fn main() {
-    let o = Command::new("i3-msg")
-        .args(["-t", "get_marks"])
-        .output()
-        .unwrap();
-    let v: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
-    let text = v
-        .as_array()
-        .unwrap()
-        .iter()
-        .filter_map(|x| x.as_str())
-        .collect::<Vec<_>>()
-        .join("\n")
-        + "\n";
-    let mut d = Command::new("dmenu")
-        .arg("-p")
-        .arg("jump")
-        .args(std::env::args().skip(1))
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()
-        .unwrap();
-    use std::io::Write;
-    d.stdin.take().unwrap().write_all(text.as_bytes()).unwrap();
-    let s = String::from_utf8_lossy(&d.wait_with_output().unwrap().stdout)
-        .trim()
-        .to_string();
-    let _ = Command::new("i3-msg")
-        .arg(format!("[con_mark=\"{s}\"] focus"))
-        .status();
+//! Choose an i3 mark with dmenu and focus its window.
+
+use std::process::ExitCode;
+
+use clap::Parser;
+
+#[derive(Parser)]
+#[command(about = "Choose a marked window using dmenu")]
+struct Args {
+    /// Arguments forwarded to dmenu.
+    #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+    dmenu_args: Vec<String>,
+}
+
+fn main() -> ExitCode {
+    let args = Args::parse();
+    let marks = i3_wm_scripts::marks().unwrap_or_else(|error| panic!("{error}"));
+
+    let selected = match i3_wm_scripts::dmenu_prompt(
+        "jump",
+        &args.dmenu_args,
+        &(marks.join("\n") + "\n"),
+    ) {
+        Ok(selected) => selected,
+        Err(code) => return ExitCode::from(code as u8),
+    };
+
+    let command = format!(r#"[con_mark="{selected}"] focus"#);
+    i3_wm_scripts::command(&command).unwrap_or_else(|error| panic!("{error}"));
+    ExitCode::SUCCESS
 }

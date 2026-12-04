@@ -1,36 +1,58 @@
+//! Select an open i3 window with dmenu and focus it.
+
+use std::process::ExitCode;
+
+use clap::Parser;
 use i3_wm_scripts::cycle;
-use i3_wm_scripts::die;
 use i3_wm_scripts::dmenu;
 use i3_wm_scripts::focus;
 use i3_wm_scripts::tree;
-fn main() {
-    let (cur, w) = tree().unwrap_or_else(|e| die(e));
-    if w.is_empty() {
-        return;
+
+#[derive(Parser)]
+#[command(about = "Select an open window using dmenu")]
+struct Args {
+    /// Arguments forwarded to dmenu.
+    #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+    dmenu_args: Vec<String>,
+}
+
+fn main() -> ExitCode {
+    let args = Args::parse();
+    let (current, windows) = tree().unwrap_or_else(|error| panic!("{error}"));
+    if windows.is_empty() {
+        return ExitCode::SUCCESS;
     }
+
     let mut rows = Vec::new();
-    for ((c, t), ids) in &w {
-        let mult = if ids.len() > 1 {
+    for ((class, title), ids) in &windows {
+        let count = if ids.len() > 1 {
             format!(" x{}", ids.len())
         } else {
             String::new()
         };
-        rows.push((format!("({c}{mult}) {t}"), ids.clone(), t.clone()))
+        rows.push((
+            format!("({class}{count}) {title}"),
+            ids.clone(),
+            title.clone(),
+        ));
     }
-    rows.sort_by_key(|x| x.0.to_lowercase());
+    rows.sort_by_key(|row| row.0.to_lowercase());
     let input = rows
         .iter()
-        .map(|x| x.0.as_str())
+        .map(|row| row.0.as_str())
         .collect::<Vec<_>>()
         .join("\n")
         + "\n";
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    let selected = dmenu(&args, &input).unwrap_or_else(|_| std::process::exit(1));
-    let Some(row) = rows.iter().find(|x| x.0 == selected) else {
-        return;
+    let selected = match dmenu(&args.dmenu_args, &input) {
+        Ok(selected) => selected,
+        Err(code) => return ExitCode::from(code as u8),
     };
-    focus(cycle(cur, &row.1)).unwrap_or_else(|e| die(e));
+    let Some(row) = rows.iter().find(|row| row.0 == selected) else {
+        return ExitCode::SUCCESS;
+    };
+    focus(cycle(current, &row.1)).unwrap_or_else(|error| panic!("{error}"));
     let escaped = regex::escape(&row.2);
     std::fs::write(i3_wm_scripts::query_path(), format!("^{escaped}$"))
-        .unwrap_or_else(|e| die(e));
+        .unwrap_or_else(|error| panic!("{error}"));
+    ExitCode::SUCCESS
 }
