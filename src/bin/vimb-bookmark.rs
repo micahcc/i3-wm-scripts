@@ -15,9 +15,11 @@ struct Args {
 
 fn main() {
     let args = Args::parse();
-    let home = std::env::var("XDG_CONFIG_HOME")
-        .unwrap_or_else(|_| format!("{}/.config", std::env::var("HOME").unwrap()));
-    let data = std::fs::read_to_string(format!("{home}/vimb/bookmark")).unwrap();
+    let home = std::env::var("XDG_CONFIG_HOME").unwrap_or_else(|_| {
+        format!("{}/.config", std::env::var("HOME").unwrap())
+    });
+    let data =
+        std::fs::read_to_string(format!("{home}/vimb/bookmark")).unwrap();
     let mut choices = Vec::new();
     for l in data.lines() {
         if l.starts_with('#') {

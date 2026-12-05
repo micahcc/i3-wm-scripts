@@ -13,12 +13,17 @@ fn main() -> ExitCode {
     let path = i3_wm_scripts::query_path();
     let mut pattern = std::fs::read_to_string(&path).unwrap_or_default();
     if pattern.trim().is_empty() {
-        pattern = match i3_wm_scripts::dmenu(&["-p".into(), "(empty) /".into()], "") {
+        pattern = match i3_wm_scripts::dmenu(
+            &["-p".into(), "(empty) /".into()],
+            "",
+        ) {
             Ok(pattern) => pattern,
             Err(code) => return ExitCode::from(code as u8),
         };
-        std::fs::write(path, &pattern).unwrap_or_else(|error| panic!("{error}"));
+        std::fs::write(path, &pattern)
+            .unwrap_or_else(|error| panic!("{error}"));
     }
-    i3_wm_scripts::nextmatch(pattern.trim()).unwrap_or_else(|error| panic!("{error}"));
+    i3_wm_scripts::nextmatch(pattern.trim())
+        .unwrap_or_else(|error| panic!("{error}"));
     ExitCode::SUCCESS
 }

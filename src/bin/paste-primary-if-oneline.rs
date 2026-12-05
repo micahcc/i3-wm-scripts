@@ -19,7 +19,10 @@ use x11rb::rust_connection::RustConnection;
 #[command(about = "Type the one-line X11 PRIMARY selection")]
 struct Args {}
 
-fn intern_atom(connection: &RustConnection, name: &[u8]) -> Result<u32, String> {
+fn intern_atom(
+    connection: &RustConnection,
+    name: &[u8],
+) -> Result<u32, String> {
     connection
         .intern_atom(false, name)
         .map_err(|error| error.to_string())?
@@ -28,7 +31,10 @@ fn intern_atom(connection: &RustConnection, name: &[u8]) -> Result<u32, String> 
         .map_err(|error| error.to_string())
 }
 
-fn primary_text(connection: &RustConnection, screen: usize) -> Result<Vec<u8>, String> {
+fn primary_text(
+    connection: &RustConnection,
+    screen: usize,
+) -> Result<Vec<u8>, String> {
     let root = connection.setup().roots[screen].root;
     let window = connection
         .generate_id()
@@ -53,7 +59,13 @@ fn primary_text(connection: &RustConnection, screen: usize) -> Result<Vec<u8>, S
         .check()
         .map_err(|error| error.to_string())?;
     connection
-        .convert_selection(window, AtomEnum::PRIMARY.into(), utf8, property, 0u32)
+        .convert_selection(
+            window,
+            AtomEnum::PRIMARY.into(),
+            utf8,
+            property,
+            0u32,
+        )
         .map_err(|error| error.to_string())?;
     connection.flush().map_err(|error| error.to_string())?;
 
@@ -63,7 +75,8 @@ fn primary_text(connection: &RustConnection, screen: usize) -> Result<Vec<u8>, S
             .wait_for_event()
             .map_err(|error| error.to_string())?
         {
-            if event.requestor == window && event.selection == AtomEnum::PRIMARY.into()
+            if event.requestor == window
+                && event.selection == AtomEnum::PRIMARY.into()
             {
                 if event.property == 0 {
                     break;
@@ -87,8 +100,9 @@ fn primary_text(connection: &RustConnection, screen: usize) -> Result<Vec<u8>, S
         }
     }
     let _ = connection.destroy_window(window);
-    selection
-        .ok_or_else(|| "X11 PRIMARY selection owner did not provide UTF-8 text".into())
+    selection.ok_or_else(|| {
+        "X11 PRIMARY selection owner did not provide UTF-8 text".into()
+    })
 }
 
 fn keymap(connection: &RustConnection) -> Result<(u8, u8, Vec<u32>), String> {

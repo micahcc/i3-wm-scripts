@@ -14,7 +14,8 @@ struct Args {
 
 fn main() -> ExitCode {
     let args = Args::parse();
-    let marks = i3_wm_scripts::marks().unwrap_or_else(|error| panic!("{error}"));
+    let marks =
+        i3_wm_scripts::marks().unwrap_or_else(|error| panic!("{error}"));
 
     let selected = match i3_wm_scripts::dmenu_prompt(
         "jump",

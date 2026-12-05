@@ -11,5 +11,6 @@ struct Args {
 
 fn main() {
     let args = Args::parse();
-    i3_wm_scripts::nextmatch(&args.pattern).unwrap_or_else(|error| panic!("{error}"));
+    i3_wm_scripts::nextmatch(&args.pattern)
+        .unwrap_or_else(|error| panic!("{error}"));
 }

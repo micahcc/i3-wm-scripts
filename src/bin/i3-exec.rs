@@ -17,7 +17,11 @@ struct Args {
     no_startup_id: bool,
 
     /// Executable and arguments to run (not interpreted by a shell).
-    #[arg(required = true, trailing_var_arg = true, allow_hyphen_values = true)]
+    #[arg(
+        required = true,
+        trailing_var_arg = true,
+        allow_hyphen_values = true
+    )]
     command: Vec<String>,
 }
 
@@ -35,7 +39,9 @@ fn main() -> ExitCode {
     let cwd = std::env::current_dir().unwrap_or_else(|error| panic!("{error}"));
     let mut shell_command = format!(
         "cd {} && exec",
-        shell_escape::unix::escape(Cow::Owned(cwd.to_string_lossy().into_owned()))
+        shell_escape::unix::escape(Cow::Owned(
+            cwd.to_string_lossy().into_owned()
+        ))
     );
     for arg in &args.command {
         shell_command.push(' ');

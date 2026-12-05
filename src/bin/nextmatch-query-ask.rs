@@ -16,6 +16,7 @@ fn main() -> ExitCode {
     };
     std::fs::write(i3_wm_scripts::query_path(), &pattern)
         .unwrap_or_else(|error| panic!("{error}"));
-    i3_wm_scripts::nextmatch(&pattern).unwrap_or_else(|error| panic!("{error}"));
+    i3_wm_scripts::nextmatch(&pattern)
+        .unwrap_or_else(|error| panic!("{error}"));
     ExitCode::SUCCESS
 }

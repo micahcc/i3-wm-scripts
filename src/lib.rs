@@ -14,7 +14,8 @@ use i3ipc::I3Connection;
 pub type Windows = BTreeMap<(String, String), Vec<i64>>;
 
 fn connection() -> Result<I3Connection, String> {
-    I3Connection::connect().map_err(|error| format!("failed to connect to i3: {error}"))
+    I3Connection::connect()
+        .map_err(|error| format!("failed to connect to i3: {error}"))
 }
 
 /// Return the focused client ID and all visible client windows in the i3 tree.
@@ -60,7 +61,9 @@ fn command_reply(command: &str) -> Result<(), String> {
     let reply = connection()?
         .run_command(command)
         .map_err(|error| format!("failed to send i3 command: {error}"))?;
-    if let Some(failure) = reply.outcomes.iter().find(|outcome| !outcome.success) {
+    if let Some(failure) =
+        reply.outcomes.iter().find(|outcome| !outcome.success)
+    {
         return Err(failure
             .error
             .clone()
@@ -143,7 +146,11 @@ pub fn cycle(cur: Option<i64>, ids: &[i64]) -> i64 {
 }
 
 /// Run dmenu with a prompt and extra options, providing choices on standard input.
-pub fn dmenu_prompt(prompt: &str, args: &[String], input: &str) -> Result<String, i32> {
+pub fn dmenu_prompt(
+    prompt: &str,
+    args: &[String],
+    input: &str,
+) -> Result<String, i32> {
     let mut options = vec!["-p".to_string(), prompt.to_string()];
     options.extend_from_slice(args);
     dmenu(&options, input)
