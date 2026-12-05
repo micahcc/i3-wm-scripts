@@ -1,0 +1,4 @@
+edition = "2021"
+max_width = 80
+group_imports = "StdExternalCrate"
+imports_granularity = "Item"

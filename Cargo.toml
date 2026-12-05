@@ -1,0 +1,44 @@
+[package]
+name = "i3-wm-scripts"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+i3ipc = "0.10.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+regex = "1"
+shell-escape = "0.1"
+x11rb = "0.14"
+
+[[bin]]
+name = "nextmatch"
+path = "src/bin/nextmatch.rs"
+[[bin]]
+name = "nextfind"
+path = "src/bin/nextfind.rs"
+[[bin]]
+name = "mark"
+path = "src/bin/mark.rs"
+[[bin]]
+name = "unmark"
+path = "src/bin/unmark.rs"
+[[bin]]
+name = "goto"
+path = "src/bin/goto.rs"
+[[bin]]
+name = "nextmatch-query-ask"
+path = "src/bin/nextmatch-query-ask.rs"
+[[bin]]
+name = "nextmatch-query-saved"
+path = "src/bin/nextmatch-query-saved.rs"
+[[bin]]
+name = "vimb-bookmark"
+path = "src/bin/vimb-bookmark.rs"
+[[bin]]
+name = "paste-primary-if-oneline"
+path = "src/bin/paste-primary-if-oneline.rs"
+[[bin]]
+name = "i3-exec"
+path = "src/bin/i3-exec.rs"

@@ -1,58 +1,76 @@
-i3-wm-scripts
-=============
+# i3-wm-scripts
 
-i3 Window Manager Scripts
+Rust command-line utilities for i3 window management.
 
-These are python scripts that read/write to i3 using i3-msg. By using regular expressions it is possible to 
-search for windows with particular names and jump to them. 
+## Requirements
 
-Dependencies: i3, i3-msg (distributed with i3), dmenu
+- i3
+- dmenu for the window and mark selectors
+- An X11 session for `paste-primary-if-oneline`
+- Vimb for `vimb-bookmark`
 
-There are 4 scripts: nextmatch, nextfind, goto, mark
+## Build with Nix
 
-### nextmatch
+The flake development shell supplies Rust, Cargo, nightly rustfmt, and Clippy:
 
-Syntax: nextmatch \<regex\>
-
-This script takes one regular expression input e.g. '(fire|chrom)' and searches for that name in the list of
-available windows. If there is a match then it jumps to the match. If you are already at a match it goes to the
-next match (or stays if there is only one)
-
-Example Binding:
-```
-bindsym $mod+q exec python ~/bin/nextmatch vim # cycle through vim sessions
-bindsym $mod+w exec python ~/bin/nextmatch '(chromium|firefox)' # cycle through browsers using regex
-```
-### nextfind
-
-Syntax: nextfind
-
-This script works similarly to the previous but takes no arguments and instead
-provides a dmenu list of arguments. If you select one a window that is active
-and there are multiple with the same name then it jumps to the next one,
-otherwise it stays at the current.
-
-Example Binding:
-```
-bindsym $mod+e exec python ~/bin/nextfind # use dmenu to select an open window
+```sh
+nix develop
+cargo build --release
 ```
 
-### mark/goto/unmark
-These scripts mark and jump to a specified script. I rarely use them,
-because I prefer the other two, but they can be useful if you are jumping to a
-lot of windows with the same name (like terminals). Basically you can mark the
-current window by calling mark (or binding it them using the key-combination).
-Then you can get a list of marked windows (similar to nextfind, but only
-with marked windows included) to jumpt to. 
+Run formatting and lint checks inside the shell with:
 
-Example bindings:
-```
-bindsym $mod+Shift+grave exec ~/bin/unmark # unmark the current window
-bindsym $mod+grave exec ~/bin/mark # mark the current window
-bindsym $mod+Tab exec exec ~/bin/goto # get dmenu of marked windows
+```sh
+cargo fmt --all
+cargo clippy --all-targets -- -D warnings
 ```
 
-### Install
-To install just put the scripts in your path, or bind the scripts in you config
-file. I installed mine in ~/bin/, then made the bindings in my config file.
+## Build with rustup
 
+Install stable Rust for building, plus nightly rustfmt and Clippy for the
+project's formatting configuration and lint checks:
+
+```sh
+rustup toolchain install stable
+rustup toolchain install nightly --component rustfmt --component clippy
+cargo +stable build --release
+```
+
+Format and lint with nightly:
+
+```sh
+cargo +nightly fmt --all
+cargo +nightly clippy --all-targets -- -D warnings
+```
+
+## Install
+
+Install all utility binaries into Cargo's binary directory (normally
+`~/.cargo/bin`):
+
+```sh
+cargo install --path . --locked
+```
+
+Ensure `~/.cargo/bin` is on your `PATH`. To install under a custom prefix
+instead:
+
+```sh
+cargo install --path . --locked --root "$HOME/.local"
+```
+
+The custom prefix places executables in `~/.local/bin`; add that directory to
+your `PATH`.
+
+Alternatively, after building with either method, copy or symlink the
+executables from `target/release/` into a directory on your `PATH`.
+
+## Utilities
+
+- `nextmatch REGEX` cycles through matching windows.
+- `nextfind` selects an open window through dmenu.
+- `mark`, `unmark`, and `goto` set, remove, and focus i3 marks.
+- `nextmatch-query-ask` and `nextmatch-query-saved` prompt for and repeat a saved search.
+- `i3-exec` asks i3 to launch a command.
+- `vimb-bookmark` selects and opens a Vimb bookmark.
+- `paste-primary-if-oneline` types a one-line X11 PRIMARY selection using X11 directly.
